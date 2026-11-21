@@ -62,7 +62,7 @@ CANDIDATES = [
          skills="Python, Machine Learning, scikit-learn, Pandas, SQL, Spark, Tableau, Data Analysis",
          roles=[("Data Scientist", "RetailMind Analytics", "Jun 2021", "Present", ["Built demand forecasting models with scikit-learn", "Processed 500GB datasets with Spark"])],
          edu="M.Sc Statistics | Metropolitan University | 2021",
-         projects=["PriceSense: Dynamic pricing simulation in Python"], certs=["Databricks Certified Associate Developer for Apache Spark"], ach=[]),
+         projects=["PriceSense: Dynamic pricing model in Python"], certs=["Databricks Certified Associate Developer for Apache Spark"], ach=[]),
     dict(name="Arjun Nair", loc="Kochi", job="ml", fmt="docx",
          summary="Recent graduate passionate about machine learning research.",
          skills="Python, Machine Learning, PyTorch, NumPy, Pandas, Git",

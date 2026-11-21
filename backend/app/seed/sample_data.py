@@ -215,9 +215,25 @@ def _backdate(db, rng):
     db.commit()
 
 
+def run_migrations():
+    """Apply Alembic migrations (stamps databases that were created before migrations existed)."""
+    from alembic import command
+    from alembic.config import Config
+    from sqlalchemy import inspect
+
+    from ..config import BACKEND_DIR
+
+    cfg = Config(str(BACKEND_DIR / "alembic.ini"))
+    cfg.attributes["configure_logger"] = False
+    tables = set(inspect(engine).get_table_names())
+    if "users" in tables and "alembic_version" not in tables:
+        command.stamp(cfg, "head")
+    command.upgrade(cfg, "head")
+
+
 def ensure_seeded():
-    """Called at startup: create tables and seed sample data on a fresh database."""
-    Base.metadata.create_all(bind=engine)
+    """Called at startup: migrate the schema and seed sample data on a fresh database."""
+    run_migrations()
     db = SessionLocal()
     try:
         empty = db.scalar(select(User)) is None
@@ -238,4 +254,4 @@ if __name__ == "__main__":
     p = argparse.ArgumentParser()
     p.add_argument("--reset", action="store_true", help="drop all data and rebuild the sample workspace")
     args = p.parse_args()
-    print(seed(reset=args.reset or True))
+    print(seed(reset=True))
