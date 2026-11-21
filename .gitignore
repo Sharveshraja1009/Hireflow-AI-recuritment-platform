@@ -1,0 +1,19 @@
+# Python
+__pycache__/
+*.pyc
+backend/.venv/
+.pytest_cache/
+# Runtime data (database, uploaded resumes, outbox)
+backend/data/
+sample_resumes/
+# Node
+frontend/node_modules/
+frontend/dist/
+# Secrets
+.env
+backend/.env
+# Logs / OS
+*.log
+.run/
+.DS_Store
+Thumbs.db
