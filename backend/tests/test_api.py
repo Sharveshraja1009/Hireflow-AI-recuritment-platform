@@ -219,3 +219,34 @@ def test_langgraph_structure():
     nodes = set(g.nodes)
     assert {"intake", "intelligence", "job_analysis", "matching", "decision", "scheduling", "communication", "dispatch"} <= nodes
     assert any(e.conditional for e in g.edges)
+
+
+def test_delete_candidate_removes_all_personal_data(client, auth, job, tmp_path):
+    from app.database import SessionLocal
+    from app.models import AgentEvent, AgentExecution, Candidate, Communication, Resume
+    from app.seed.resume_files import CANDIDATES, generate
+    from app.services import documents
+
+    path = generate(CANDIDATES[6], 77, tmp_path)  # Karthik Subramanian (fictional)
+    res = _upload(client, auth, path, job["id"])
+    r = client.get(f"/api/resumes/{res['resume_id']}", headers=auth).json()
+    cid, stored = r["candidate_id"], None
+    with SessionLocal() as db:
+        stored = db.get(Resume, res["resume_id"]).stored_filename
+    assert documents.file_path(stored).exists()
+    assert client.delete(f"/api/candidates/{cid}", headers=auth).status_code == 200
+    assert client.get(f"/api/candidates/{cid}", headers=auth).status_code == 404
+    assert not documents.file_path(stored).exists()
+    with SessionLocal() as db:
+        assert db.get(Candidate, cid) is None
+        assert db.query(Communication).filter_by(candidate_id=cid).count() == 0
+        assert db.query(AgentExecution).filter_by(workflow_id=res["workflow_id"]).count() == 0
+        assert db.query(AgentEvent).filter_by(workflow_id=res["workflow_id"]).count() == 0
+        names = " ".join(e.summary or "" for e in db.query(AgentExecution).all())
+        assert "Karthik" not in names
+
+
+def test_login_throttling(client):
+    for _ in range(8):
+        assert client.post("/api/auth/login", json={"email": "throttle@example.com", "password": "bad"}).status_code == 401
+    assert client.post("/api/auth/login", json={"email": "throttle@example.com", "password": "bad"}).status_code == 429

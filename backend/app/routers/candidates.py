@@ -94,12 +94,35 @@ def update_candidate(cid: int, body: CandidateUpdate, user: User = Depends(requi
 def delete_candidate(cid: int, user: User = Depends(require_admin), db: Session = Depends(get_db)):
     from ..services import documents
 
+    from ..agents.communication import OUTBOX
+    from ..models import AgentEvent, AgentExecution, ApprovalRequest, AuditLog, Notification
+
     c = get_candidate(db, user, cid)
+    resume_ids = [r.id for r in c.resumes]
+    app_ids = [a.id for a in c.applications]
+    workflows = {r.workflow_id for r in c.resumes if r.workflow_id} | {a.workflow_id for a in c.applications if a.workflow_id}
+    if resume_ids or app_ids:
+        workflows |= set(db.scalars(select(AgentExecution.workflow_id).where(
+            or_(AgentExecution.resume_id.in_(resume_ids or [0]), AgentExecution.application_id.in_(app_ids or [0])))).all())
+    # files: resumes + delivered emails
     for r in c.resumes:
         try:
             documents.file_path(r.stored_filename).unlink(missing_ok=True)
         except documents.DocumentError:
             pass
+    for m in db.scalars(select(Communication).where(Communication.candidate_id == c.id)).all():
+        (OUTBOX / f"communication-{m.id}.eml").unlink(missing_ok=True)
+    # agent logs mention the candidate by name - remove the whole workflow history
+    if workflows:
+        db.execute(AgentEvent.__table__.delete().where(AgentEvent.workflow_id.in_(workflows)))
+        db.execute(AgentExecution.__table__.delete().where(AgentExecution.workflow_id.in_(workflows)))
+    if app_ids:
+        db.execute(ApprovalRequest.__table__.delete().where(ApprovalRequest.application_id.in_(app_ids)))
+    db.execute(Notification.__table__.delete().where(Notification.link == f"/candidates/{c.id}"))
+    for a in db.scalars(select(AuditLog).where(or_(
+            (AuditLog.entity_type == "candidate") & (AuditLog.entity_id == c.id),
+            (AuditLog.entity_type == "resume") & (AuditLog.entity_id.in_(resume_ids or [0]))))).all():
+        a.details = {}  # keep the trail of actions, drop personal details such as file names
     audit(db, user, "candidate.deleted", "candidate", c.id)
     db.delete(c)
     db.commit()

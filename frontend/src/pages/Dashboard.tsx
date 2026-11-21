@@ -52,7 +52,7 @@ export default function Dashboard() {
                 <XAxis type="number" allowDecimals={false} tick={{ fontSize: 12, fill: '#64748b' }} axisLine={false} tickLine={false} />
                 <YAxis type="category" dataKey="stage" width={90} tick={{ fontSize: 12, fill: '#334155' }} axisLine={false} tickLine={false} />
                 <Tooltip cursor={{ fill: '#f8fafc' }} contentStyle={{ borderRadius: 12, border: '1px solid #e2e8f0' }} />
-                <Bar dataKey="count" radius={[0, 8, 8, 0]} barSize={22}>{data.funnel.map((_, i) => <Cell key={i} fill={FUNNEL_COLORS[i]} />)}</Bar>
+                <Bar isAnimationActive={false} dataKey="count" radius={[0, 8, 8, 0]} barSize={22}>{data.funnel.map((_, i) => <Cell key={i} fill={FUNNEL_COLORS[i]} />)}</Bar>
               </BarChart>
             </ResponsiveContainer>
           )}

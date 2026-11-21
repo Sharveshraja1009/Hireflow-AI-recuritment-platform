@@ -19,3 +19,12 @@
   - Vite binds to `localhost` (IPv6), so the start-script probe now uses `localhost`.
   - LangChain forces a pending-deprecation warning past normal filters. It is now suppressed at display time.
 - Verified the live stack through the Vite proxy: login, dashboard, all agents with 0 failures, a live upload scored and queued for review, and WebSocket push with bad-token rejection.
+- **Audit round 2.** A real two-column resume was parsed badly: the name came out as a sidebar phrase, the jobs were absorbed into Education, experience was 0 years and the phone number was missed. Fixes:
+  - read PDFs in column order
+  - name detection anchored to the email address
+  - recover jobs without an Experience heading
+  - education entries spread over several lines
+  - wider degree coverage and skill-token cleanup
+  - a regression test that reproduces the layout with a fictional person
+- Added a full candidate delete (privacy) with SQLite secure_delete, login throttling, local-time timestamps and non-animated charts (they rendered empty in headless capture). Hardened setup.ps1 (Python 3.11–3.13; py probe under PS 5.1). 28 backend + 11 frontend tests pass.
+- Produced three PDFs in `deliverables/` (setup guide, demo presentation guide, agents functionality) from HTML in `deliverables/build/`, printed with headless Edge using real screenshots of the running app.

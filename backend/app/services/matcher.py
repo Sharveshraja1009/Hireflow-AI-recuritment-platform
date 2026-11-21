@@ -72,6 +72,8 @@ def score_candidate(profile: dict, criteria: dict, raw_text: str = "") -> dict:
     missing_fields = profile.get("missing_fields") or []
     if "experience" in missing_fields or profile.get("experience_source") == "not determinable":
         uncertainties.append("Employment dates could not be determined; experience alignment may be understated.")
+    if "employment date ranges" in missing_fields:
+        uncertainties.append("Roles list single years rather than date ranges; total experience is an estimate.")
     if "education" in missing_fields and edu_required:
         uncertainties.append("No education section found; education alignment is unverified.")
     if len(cand) < 3:

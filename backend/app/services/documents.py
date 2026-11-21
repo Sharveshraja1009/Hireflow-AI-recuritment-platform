@@ -63,12 +63,43 @@ def file_path(stored_filename: str) -> Path:
     return p
 
 
+def _page_text_reading_order(page) -> str:
+    """Return page text in human reading order.
+
+    Two-column resumes (a narrow sidebar + main column) come out interleaved or with the
+    sidebar dumped at the end when read in raw stream order. We detect a column split from
+    text-block positions and emit each column top-to-bottom: full-width blocks first, then the
+    column that contains the top-most block (usually the name), then the other column.
+    """
+    blocks = [b for b in page.get_text("blocks") if b[6] == 0 and b[4].strip()]
+    if len(blocks) < 4:
+        return page.get_text("text")
+    width = page.rect.width
+    mid = width / 2
+    left = [b for b in blocks if b[2] <= mid + width * 0.08]          # ends before ~middle
+    right = [b for b in blocks if b[0] >= mid - width * 0.18]         # starts after ~third
+    spanning = [b for b in blocks if b not in left and b not in right]
+    left = [b for b in left if b not in right]
+    chars = lambda bs: sum(len(b[4]) for b in bs)  # noqa: E731
+    total = chars(blocks) or 1
+    # both columns must carry real content (right-aligned dates alone are not a column)
+    two_col = (len(left) >= 2 and len(right) >= 2 and len(spanning) <= max(2, len(blocks) * 0.15)
+               and chars(left) / total >= 0.15 and chars(right) / total >= 0.15)
+    if not two_col:
+        return page.get_text("text", sort=True)
+    by_y = lambda bs: sorted(bs, key=lambda b: (round(b[1], 1), b[0]))  # noqa: E731
+    left, right, spanning = by_y(left), by_y(right), by_y(spanning)
+    first = left if (left and (not right or left[0][1] <= right[0][1])) else right
+    second = right if first is left else left
+    return "\n".join(b[4].strip() for b in spanning + first + second)
+
+
 def extract_text(data: bytes, file_type: str) -> tuple[str, int]:
     """Return (text, page_count). Raises DocumentError for malformed documents."""
     try:
         if file_type == "pdf":
             with fitz.open(stream=data, filetype="pdf") as doc:
-                pages = [page.get_text("text") for page in doc]
+                pages = [_page_text_reading_order(page) for page in doc]
                 return "\n".join(pages).strip(), len(pages)
         if file_type == "docx":
             doc = Document(io.BytesIO(data))

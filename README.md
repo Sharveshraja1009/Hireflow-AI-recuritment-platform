@@ -57,3 +57,4 @@ setup.ps1 start.ps1 stop.ps1 test.ps1
 ```
 
 Project status, test results and known limitations are in [PROJECT_STATUS.md](PROJECT_STATUS.md).
+Printable guides (setup, demo presentation, agents) are in [deliverables/](deliverables/).

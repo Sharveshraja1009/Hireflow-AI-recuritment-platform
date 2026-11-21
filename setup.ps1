@@ -12,14 +12,18 @@ function Ok($msg) { Write-Host "    $msg" -ForegroundColor Green }
 Step 'Checking prerequisites'
 $pyExe = $null; $pyArgs = @()
 if (Get-Command py -ErrorAction SilentlyContinue) {
-  & py -3.12 --version 2>$null | Out-Null
-  if ($LASTEXITCODE -eq 0) { $pyExe = 'py'; $pyArgs = @('-3.12') }
+  try {
+    $prev = $ErrorActionPreference; $ErrorActionPreference = 'Continue'
+    & py -3.12 --version 2>$null | Out-Null
+    if ($LASTEXITCODE -eq 0) { $pyExe = 'py'; $pyArgs = @('-3.12') }
+  } catch {} finally { $ErrorActionPreference = $prev }
 }
 if (-not $pyExe -and (Get-Command python -ErrorAction SilentlyContinue)) {
   $v = (& python --version) 2>&1
-  if ("$v" -match 'Python 3\.1[1-9]') { $pyExe = 'python' }
+  if ("$v" -match 'Python 3\.1[1-3]\.') { $pyExe = 'python' }
+  elseif ("$v" -match 'Python 3') { Write-Host "    Found $v - HireFlow AI needs Python 3.11, 3.12 or 3.13 (3.12 recommended)." -ForegroundColor Yellow }
 }
-if (-not $pyExe) { throw 'Python 3.12 is required. Install it from https://www.python.org/downloads/ and re-run setup.ps1' }
+if (-not $pyExe) { throw 'Python 3.12 is required (3.11-3.13 also work). Install it from https://www.python.org/downloads/ and re-run setup.ps1' }
 Ok ("Python: " + ((& $pyExe @pyArgs --version) 2>&1))
 if (-not (Get-Command node -ErrorAction SilentlyContinue)) { throw 'Node.js 20+ is required. Install it from https://nodejs.org/ and re-run setup.ps1' }
 Ok ("Node.js: " + (node --version))

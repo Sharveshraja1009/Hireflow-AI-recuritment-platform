@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
-import { Link, useParams } from 'react-router-dom';
-import { AlertTriangle, ArrowLeft, Award, BriefcaseBusiness, Download, FileText, FolderGit2, GraduationCap, Linkedin, Mail, MapPin, Phone, Plus, Trophy } from 'lucide-react';
+import { Link, useNavigate, useParams } from 'react-router-dom';
+import { AlertTriangle, ArrowLeft, Award, BriefcaseBusiness, Download, FileText, FolderGit2, GraduationCap, Linkedin, Mail, MapPin, Phone, Plus, Trash2, Trophy } from 'lucide-react';
 import { api, downloadFile, errMsg, fetchBlobUrl, useApi } from '../lib/api';
 import { useAuth } from '../lib/auth';
 import { COMM_LABELS, fmtDate, fmtSlot, fileSize } from '../lib/format';
@@ -58,7 +58,14 @@ export default function CandidateDetail() {
   const [applyOpen, setApplyOpen] = useState(false);
   const [applyJob, setApplyJob] = useState('');
   const [busy, setBusy] = useState(false);
+  const [deleteOpen, setDeleteOpen] = useState(false);
+  const nav = useNavigate();
   const refresh = () => { reload(true); approvals.reload(true); };
+  const remove = async () => {
+    setBusy(true);
+    try { await api.delete(`/candidates/${id}`); toast('success', 'Candidate and all related data deleted'); nav('/candidates'); }
+    catch (e) { toast('error', errMsg(e)); setBusy(false); }
+  };
 
   if (error) return <ErrorState message={error} onRetry={reload} />;
   if (loading || !data) return <SkeletonRows rows={8} />;
@@ -101,7 +108,10 @@ export default function CandidateDetail() {
         <Tabs value={tab} onChange={setTab} tabs={[
           { key: 'assessments', label: `Assessments (${data.applications.length})` }, { key: 'profile', label: 'Profile' },
           { key: 'resume', label: 'Resume' }, { key: 'history', label: 'History' }]} />
-        {can('recruiter') && p && <Button variant="secondary" icon={<Plus className="h-4 w-4" />} onClick={() => setApplyOpen(true)}>Match to another job</Button>}
+        <div className="flex gap-2">
+          {can('recruiter') && p && <Button variant="secondary" icon={<Plus className="h-4 w-4" />} onClick={() => setApplyOpen(true)}>Match to another job</Button>}
+          {can('admin') && <Button variant="danger" icon={<Trash2 className="h-4 w-4" />} onClick={() => setDeleteOpen(true)}>Delete candidate</Button>}
+        </div>
       </div>
 
       {tab === 'assessments' && (data.applications.length === 0 ? <div className="card"><EmptyState title="Not matched to a job yet" message="Match this candidate to an open job to generate an explainable assessment."
@@ -191,6 +201,10 @@ export default function CandidateDetail() {
         </div>
       )}
 
+      <Modal open={deleteOpen} onClose={() => setDeleteOpen(false)} title="Delete candidate permanently?"
+        footer={<><Button variant="secondary" onClick={() => setDeleteOpen(false)}>Cancel</Button><Button variant="danger" loading={busy} onClick={remove}>Delete permanently</Button></>}>
+        <p className="text-sm text-slate-600">This removes <b>{data.full_name}</b>, their resume files, extracted profile, applications, assessments, interviews and emails. Use it to honour a data-removal request. This cannot be undone.</p>
+      </Modal>
       <Modal open={applyOpen} onClose={() => setApplyOpen(false)} title="Match candidate to a job"
         footer={<><Button variant="secondary" onClick={() => setApplyOpen(false)}>Cancel</Button><Button loading={busy} disabled={!applyJob} onClick={apply}>Run matching</Button></>}>
         <Field label="Open job"><select className="input" value={applyJob} onChange={(e) => setApplyJob(e.target.value)}>

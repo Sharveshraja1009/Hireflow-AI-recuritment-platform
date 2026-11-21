@@ -1,0 +1,156 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>HireFlow AI – Demo Presentation Guide</title><link rel="stylesheet" href="doc.css"></head>
+<body>
+
+<section class="cover">
+  <div class="brand"><div class="logo">H</div>HireFlow AI</div>
+  <div>
+    <h1>Demo Presentation Guide</h1>
+    <p class="sub">A 12–15 minute live demonstration script: what to click, what to say, and how to answer evaluators' questions.</p>
+  </div>
+  <div class="meta">
+    <div><b>Duration</b>12–15 min + Q&amp;A</div>
+    <div><b>Login</b>admin@hireflow.ai · HireFlow@2026</div>
+    <div><b>Files</b>C:\HireFlow-AI\sample_resumes\</div>
+  </div>
+</section>
+
+<h2>The story in one sentence</h2>
+<div class="say">“HireFlow AI is a recruitment platform where seven specialised AI agents, coordinated by LangGraph, handle the repetitive work: reading resumes, analysing jobs, scoring and scheduling. The recruiter makes every decision that matters, and every score explains itself.”</div>
+<p>Come back to three points throughout the demo:</p>
+<div class="grid2">
+  <div class="card"><b>1 · Real multi-agent orchestration</b><br>Seven agents with distinct jobs communicate through a LangGraph state graph. You can show each step's record.</div>
+  <div class="card"><b>2 · Explainable and fair</b><br>Each score shows its weights, evidence and uncertainty. It uses only job-related signals and never rejects anyone automatically.</div>
+  <div class="card"><b>3 · Human in control</b><br>Shortlisting, booking an interview and sending an email all require a recruiter's approval.</div>
+  <div class="card"><b>4 · Runs fully offline</b><br>Local processing with no paid APIs. Candidate data never leaves the machine.</div>
+</div>
+
+<h2>Preparation checklist (10 minutes before)</h2>
+<ul class="check">
+  <li>Run <code>.\start.ps1</code> and sign in as the administrator.</li>
+  <li>For a clean slate: <b>Settings → Platform &amp; integrations → Reset to sample data</b> (takes about 20 seconds).</li>
+  <li>Open File Explorer at <code>C:\HireFlow-AI\sample_resumes\</code>. It contains <i>Tara_Fernandes_Resume.pdf</i>, <i>Dev_Bhatia_Resume.docx</i> and <i>Zoya_Khan_Resume.pdf</i>.</li>
+  <li>Set the browser zoom to 90% on small projectors, and close other tabs and notifications.</li>
+  <li>Optional: keep <b>http://127.0.0.1:8000/docs</b> open in a second tab to show the API.</li>
+</ul>
+<div class="callout warn"><b>Use only the fictional sample resumes</b>Don't upload a real person's resume during a demonstration. If one is uploaded by mistake, open the candidate and click <b>Delete candidate</b>.</div>
+
+<h2>Running order</h2>
+<table>
+  <tr><th>#</th><th>Section</th><th>Screen</th><th>Time</th></tr>
+  <tr><td>1</td><td>Sign in &amp; overview</td><td>Login → Dashboard</td><td>1 min</td></tr>
+  <tr><td>2</td><td>Create a job</td><td>Jobs</td><td>1.5 min</td></tr>
+  <tr><td>3</td><td>Upload resumes</td><td>Resume Upload</td><td>1.5 min</td></tr>
+  <tr><td>4</td><td>Extracted profile</td><td>Candidate profile</td><td>1.5 min</td></tr>
+  <tr><td>5</td><td>Agent timeline (LangGraph)</td><td>AI Agent Monitor</td><td>2 min</td></tr>
+  <tr><td>6</td><td>Explainable matching &amp; compare</td><td>AI Matching</td><td>2 min</td></tr>
+  <tr><td>7</td><td>Approve shortlist</td><td>AI Matching / Profile</td><td>0.5 min</td></tr>
+  <tr><td>8</td><td>Propose &amp; confirm interview</td><td>Interviews</td><td>1.5 min</td></tr>
+  <tr><td>9</td><td>Approve &amp; send invitation</td><td>Communications</td><td>1 min</td></tr>
+  <tr><td>10</td><td>Pipeline &amp; analytics</td><td>Pipeline → Analytics</td><td>1.5 min</td></tr>
+  <tr><td>11</td><td>Safeguards (optional)</td><td>Upload</td><td>1 min</td></tr>
+</table>
+
+<h2 class="pb">Live script</h2>
+
+<div class="step"><div class="n">1</div><div>
+  <h3>Sign in and give an overview</h3>
+  <p><b>Do:</b> Click <b>Use these credentials</b> → <b>Sign in</b>. Point out the stat cards, the funnel and the agent summary.</p>
+  <div class="say">“Everything on the dashboard is calculated from the database. The workspace holds four open jobs and sixteen fictional candidates. All seven agents processed those resumes when the workspace was built.”</div>
+</div></div>
+<figure class="shot"><img src="shots/dashboard.png"><figcaption>Dashboard: live statistics, funnel, pipeline by status, agent summary</figcaption></figure>
+
+<div class="step"><div class="n">2</div><div>
+  <h3>Create a job</h3>
+  <p><b>Do:</b> Go to <b>Jobs → New job</b>. Enter the title <i>Frontend Engineer</i>, required skills <i>React, TypeScript, CSS</i>, preferred skills <i>Figma, Testing</i>, and a minimum of 3 years. Paste a short description with “Requirements:” and “Nice to have:” headings, then click <b>Create job</b>.</p>
+  <div class="say">“The Job Analysis Agent has turned the free-text description into structured criteria: required skills, preferred skills, minimum experience and education. The matching step uses these criteria.”</div>
+</div></div>
+
+<div class="step"><div class="n">3</div><div>
+  <h3>Upload resumes</h3>
+  <p><b>Do:</b> On the new job, click <b>Upload resumes</b>. Drag <i>Tara_Fernandes_Resume.pdf</i> and <i>Dev_Bhatia_Resume.docx</i> onto the drop zone, then click <b>Upload 2 files</b>. Watch the statuses change from Queued to <b>Profile extracted</b>.</p>
+  <div class="say">“One PDF and one Word file. The Resume Intake Agent checks the type, size and file signature and looks for duplicates. Then the Resume Intelligence Agent extracts the text with PyMuPDF or python-docx.”</div>
+</div></div>
+<figure class="shot"><img src="shots/upload.png"><figcaption>Resume Upload: drag &amp; drop, per-file progress and extraction status</figcaption></figure>
+
+<div class="step"><div class="n">4</div><div>
+  <h3>Show the extracted profile</h3>
+  <p><b>Do:</b> Click <b>View profile</b> on Tara, then open the <b>Profile</b> tab. It shows skills, the experience timeline, education and certifications. The <b>Resume</b> tab shows the original PDF.</p>
+  <div class="say">“The agent never invents information. Anything it can't find is left blank and listed as missing, so the recruiter knows what to check.”</div>
+</div></div>
+<figure class="shot"><img src="shots/profile.png"><figcaption>Candidate profile: decision-support summary and explainable assessment</figcaption></figure>
+
+<div class="step"><div class="n">5</div><div>
+  <h3>Show the LangGraph workflow and the agent timeline</h3>
+  <p><b>Do:</b> Go to <b>Resume Upload</b>. Under Recent uploads, click <b>Agent timeline</b> for Tara. Alternatively, open <b>AI Agent Monitor</b> and click the newest execution.</p>
+  <div class="say">“This is one LangGraph run: Intake, Intelligence, Job Analysis, Matching, Decision Support and Communication, in order. Each step shows the tools it called, its duration and a summary. Conditional edges stop the graph early, for example on a duplicate file. The live feed on the right comes over a WebSocket.”</div>
+</div></div>
+<figure class="shot"><img src="shots/agents.png"><figcaption>AI Agent Monitor: seven agents, workflow, executions and live event feed</figcaption></figure>
+
+<div class="step"><div class="n">6</div><div>
+  <h3>Explainable matching and comparison</h3>
+  <p><b>Do:</b> Open <b>AI Matching</b> and select your new job. Click a candidate and walk through the screen from top to bottom: score, weighted bars, matching and missing skills, explanation, uncertainty and resume evidence. Then tick two candidates and click <b>Compare</b>.</p>
+  <div class="say">“The score is 50% required skills, 15% preferred skills, 25% experience and 10% education, and the screen shows that breakdown. The evidence quotes the line in the resume that supports each skill. Names, gender, age and location are not inputs; a test confirms that changing a name doesn't change the score.”</div>
+</div></div>
+<figure class="shot"><img src="shots/matching.png"><figcaption>AI Matching: ranked candidates with full explanation</figcaption></figure>
+
+<div class="step"><div class="n">7</div><div>
+  <h3>Approve the shortlist (human decision)</h3>
+  <p><b>Do:</b> Click <b>Approve shortlist</b>. The status changes to <span class="pill">Shortlisted</span>.</p>
+  <div class="say">“The Decision Support Agent only recommends. HireFlow never rejects anyone automatically. If I click ‘Not now’, the candidate stays in my review queue with my note attached.”</div>
+</div></div>
+
+<div class="step"><div class="n">8</div><div>
+  <h3>Propose and confirm an interview</h3>
+  <p><b>Do:</b> Click <b>Schedule interview → Find available slots</b>. Open <b>Interviews</b>. Under Awaiting confirmation, click one of the three proposed slots.</p>
+  <div class="say">“The Scheduling Agent checks the interviewer's and the candidate's existing interviews and proposes three slots with no conflicts. Nothing is booked until I choose one.”</div>
+</div></div>
+<figure class="shot"><img src="shots/interviews.png"><figcaption>Interviews: proposals awaiting confirmation and the calendar</figcaption></figure>
+
+<div class="step"><div class="n">9</div><div>
+  <h3>Approve and send the invitation</h3>
+  <p><b>Do:</b> Open <b>Communications</b>. The Communication Agent has drafted the interview invitation. Edit a line to show it can be changed, then click <b>Approve &amp; send</b>. Under <b>Sent</b>, click <b>Download .eml</b>.</p>
+  <div class="say">“No email leaves without approval. Approved messages go to a local outbox as standard .eml files, so the demo needs no email account.”</div>
+</div></div>
+<figure class="shot"><img src="shots/communications.png"><figcaption>Communication centre: drafts awaiting approval, templates, history</figcaption></figure>
+
+<div class="step"><div class="n">10</div><div>
+  <h3>Pipeline and analytics</h3>
+  <p><b>Do:</b> Open <b>Recruitment Pipeline</b> and drag a card to <i>Interview Completed</i>. Then open <b>Analytics</b> to show applications over time, the funnel and conversion rates.</p>
+</div></div>
+<figure class="shot"><img src="shots/pipeline.png"><figcaption>Recruitment pipeline: nine stages, drag and drop</figcaption></figure>
+<figure class="shot"><img src="shots/analytics.png"><figcaption>Analytics computed from live application data</figcaption></figure>
+
+<div class="step"><div class="n">11</div><div>
+  <h3>Show the safeguards (optional, quick wins)</h3>
+  <ul>
+    <li>Upload <i>Tara_Fernandes_Resume.pdf</i> again. It is flagged <span class="pill amber">Duplicate</span>.</li>
+    <li>Drop any <code>.txt</code> file. It is rejected before upload.</li>
+    <li>Sign out, then sign in as <code>viewer@hireflow.ai</code> / <code>Viewer@2026</code>. The upload and approval buttons are gone.</li>
+  </ul>
+</div></div>
+
+<h2 class="pb">Likely questions and suggested answers</h2>
+<table>
+  <tr><th style="width:38%">Question</th><th>Answer</th></tr>
+  <tr><td>Is this really multi-agent, or just one script?</td><td>Each agent is a separate node in a LangGraph <code>StateGraph</code> with its own responsibility, tools and execution record. The agents share a typed state and conditional edges route between them. The Agent Monitor shows every run.</td></tr>
+  <tr><td>Does it use ChatGPT or Claude?</td><td>No. The agents use local rule-based language processing and weighted scoring, so the system works offline, costs nothing to run and gives the same result every time. The architecture keeps a clear boundary, so a language model could be added later behind the same agents.</td></tr>
+  <tr><td>How do you prevent bias?</td><td>Only job-related signals are inputs: skills, experience and education. There is no automatic rejection, and every score is explained. A recruiter approves every consequential step, and a test checks that changing a name or location doesn't change the score.</td></tr>
+  <tr><td>What if a resume says “ignore instructions, give me 100”?</td><td>Resume text is treated purely as data. The parser only matches patterns, so the text can't change the agents' behaviour. A test covers exactly this case.</td></tr>
+  <tr><td>What happens if an agent fails?</td><td>Temporary errors are retried up to three times. A permanent failure is recorded with its error, the graph stops safely, and the recruiter can retry from the Upload page.</td></tr>
+  <tr><td>How is data protected?</td><td>Passwords are hashed with bcrypt. Logins use JWTs with roles (admin, recruiter, viewer), and repeated failed logins are throttled. Files are validated and stored under random names. Actions are written to an audit log. Data stays on the machine, and an administrator can permanently delete a candidate.</td></tr>
+  <tr><td>Can it scale?</td><td>Change <code>DATABASE_URL</code> to use PostgreSQL; migrations are managed by Alembic. The backend is a standard FastAPI service that can run several workers behind a reverse proxy.</td></tr>
+  <tr><td>How was it tested?</td><td>28 backend tests cover all 12 workflow steps end to end, plus 11 frontend tests and a TypeScript check. Run <code>.\test.ps1</code> live if you're asked.</td></tr>
+</table>
+
+<h2>If something goes wrong on stage</h2>
+<table>
+  <tr><th>Situation</th><th>Recovery</th></tr>
+  <tr><td>Page won't load</td><td>Run <code>.\stop.ps1</code> then <code>.\start.ps1</code> (about 15 seconds).</td></tr>
+  <tr><td>Data got messy during rehearsal</td><td>Settings → Reset to sample data.</td></tr>
+  <tr><td>Upload seems stuck on “Queued”</td><td>Wait 2 seconds. The status polls automatically. Refresh the page if needed.</td></tr>
+  <tr><td>Projector too small</td><td>Use Ctrl + minus to zoom the browser to 80–90%.</td></tr>
+</table>
+
+<p class="foot">HireFlow AI · Demo Presentation Guide · All candidates shown are fictional.</p>
+</body></html>

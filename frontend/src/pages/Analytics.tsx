@@ -45,25 +45,25 @@ export default function Analytics() {
             <defs><linearGradient id="ga" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#6366f1" stopOpacity={0.35} /><stop offset="1" stopColor="#6366f1" stopOpacity={0} /></linearGradient>
               <linearGradient id="gs" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#10b981" stopOpacity={0.3} /><stop offset="1" stopColor="#10b981" stopOpacity={0} /></linearGradient></defs>
             <CartesianGrid vertical={false} stroke="#f1f5f9" /><XAxis dataKey="week" {...axis} /><YAxis allowDecimals={false} {...axis} width={30} /><Tooltip {...tip} /><Legend wrapperStyle={{ fontSize: 12 }} />
-            <Area type="monotone" dataKey="applications" name="Applications" stroke="#6366f1" strokeWidth={2} fill="url(#ga)" />
-            <Area type="monotone" dataKey="shortlisted" name="Shortlisted" stroke="#10b981" strokeWidth={2} fill="url(#gs)" />
+            <Area isAnimationActive={false} type="monotone" dataKey="applications" name="Applications" stroke="#6366f1" strokeWidth={2} fill="url(#ga)" />
+            <Area isAnimationActive={false} type="monotone" dataKey="shortlisted" name="Shortlisted" stroke="#10b981" strokeWidth={2} fill="url(#gs)" />
           </AreaChart>)}</Card>
         <Card title="Recruitment funnel">{chart(
           <BarChart data={data?.funnel}><CartesianGrid vertical={false} stroke="#f1f5f9" /><XAxis dataKey="stage" {...axis} /><YAxis allowDecimals={false} {...axis} width={30} /><Tooltip {...tip} cursor={{ fill: '#f8fafc' }} />
-            <Bar dataKey="count" name="Candidates" radius={[8, 8, 0, 0]}>{data?.funnel.map((_, i) => <Cell key={i} fill={PALETTE[i % PALETTE.length]} />)}</Bar></BarChart>)}</Card>
+            <Bar isAnimationActive={false} dataKey="count" name="Candidates" radius={[8, 8, 0, 0]}>{data?.funnel.map((_, i) => <Cell key={i} fill={PALETTE[i % PALETTE.length]} />)}</Bar></BarChart>)}</Card>
         <Card title="Candidates by job">{chart(
           <BarChart data={data?.by_job} layout="vertical" margin={{ left: 20 }}><CartesianGrid horizontal={false} stroke="#f1f5f9" /><XAxis type="number" allowDecimals={false} {...axis} />
             <YAxis type="category" dataKey="job" width={150} {...axis} /><Tooltip {...tip} cursor={{ fill: '#f8fafc' }} /><Legend wrapperStyle={{ fontSize: 12 }} />
-            <Bar dataKey="applicants" name="Applicants" fill="#6366f1" radius={[0, 6, 6, 0]} barSize={14} /><Bar dataKey="shortlisted" name="Shortlisted" fill="#10b981" radius={[0, 6, 6, 0]} barSize={14} /></BarChart>)}</Card>
+            <Bar isAnimationActive={false} dataKey="applicants" name="Applicants" fill="#6366f1" radius={[0, 6, 6, 0]} barSize={14} /><Bar isAnimationActive={false} dataKey="shortlisted" name="Shortlisted" fill="#10b981" radius={[0, 6, 6, 0]} barSize={14} /></BarChart>)}</Card>
         <Card title="Shortlist recommendations">{chart(
-          <PieChart><Pie data={data?.recommendations.map((r) => ({ ...r, name: REC_SHORT[r.recommendation] || r.recommendation }))} dataKey="count" nameKey="name" innerRadius={60} outerRadius={95} paddingAngle={3}>
+          <PieChart><Pie isAnimationActive={false} data={data?.recommendations.map((r) => ({ ...r, name: REC_SHORT[r.recommendation] || r.recommendation }))} dataKey="count" nameKey="name" innerRadius={60} outerRadius={95} paddingAngle={3}>
             {data?.recommendations.map((r) => <Cell key={r.recommendation} fill={REC_COLORS[r.recommendation] || '#94a3b8'} />)}</Pie><Tooltip {...tip} /><Legend wrapperStyle={{ fontSize: 12 }} /></PieChart>)}</Card>
         <Card title="Match score distribution">{chart(
           <BarChart data={data?.score_distribution}><CartesianGrid vertical={false} stroke="#f1f5f9" /><XAxis dataKey="range" {...axis} /><YAxis allowDecimals={false} {...axis} width={30} /><Tooltip {...tip} cursor={{ fill: '#f8fafc' }} />
-            <Bar dataKey="count" name="Applications" fill="#8b5cf6" radius={[8, 8, 0, 0]} /></BarChart>)}</Card>
+            <Bar isAnimationActive={false} dataKey="count" name="Applications" fill="#8b5cf6" radius={[8, 8, 0, 0]} /></BarChart>)}</Card>
         <Card title="Interview statistics">{chart(
           <BarChart data={data?.interviews}><CartesianGrid vertical={false} stroke="#f1f5f9" /><XAxis dataKey="status" {...axis} /><YAxis allowDecimals={false} {...axis} width={30} /><Tooltip {...tip} cursor={{ fill: '#f8fafc' }} />
-            <Bar dataKey="count" name="Interviews" radius={[8, 8, 0, 0]}>{data?.interviews.map((_, i) => <Cell key={i} fill={['#f59e0b', '#8b5cf6', '#10b981', '#94a3b8'][i]} />)}</Bar></BarChart>)}</Card>
+            <Bar isAnimationActive={false} dataKey="count" name="Interviews" radius={[8, 8, 0, 0]}>{data?.interviews.map((_, i) => <Cell key={i} fill={['#f59e0b', '#8b5cf6', '#10b981', '#94a3b8'][i]} />)}</Bar></BarChart>)}</Card>
       </div>
       <Card title="Job performance" className="mt-6">
         {loading || !data ? <Skeleton className="h-32" /> : (

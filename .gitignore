@@ -17,3 +17,6 @@ backend/.env
 .run/
 .DS_Store
 Thumbs.db
+
+# Distribution zip (regenerate with git archive)
+deliverables/*.zip

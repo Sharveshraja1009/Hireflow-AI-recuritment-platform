@@ -1,0 +1,159 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>HireFlow AI – Agents: Uses and Functionality</title><link rel="stylesheet" href="doc.css"></head>
+<body>
+
+<section class="cover">
+  <div class="brand"><div class="logo">H</div>HireFlow AI</div>
+  <div>
+    <h1>The Seven Agents</h1>
+    <p class="sub">What each AI agent is for, how it works, what it produces, and how LangGraph coordinates them while the recruiter keeps the final say.</p>
+  </div>
+  <div class="meta">
+    <div><b>Agents</b>7 specialised, 1 orchestrator</div>
+    <div><b>Orchestration</b>LangGraph StateGraph</div>
+    <div><b>Processing</b>Local, explainable, offline</div>
+  </div>
+</section>
+
+<h2>Why several agents instead of one program?</h2>
+<p class="lead">Recruitment is a chain of different jobs: checking files, reading documents, understanding a role, comparing evidence, recommending, scheduling and communicating. HireFlow AI gives each job to a specialist agent with one clear responsibility.</p>
+<ul>
+  <li><b>Easier to trust:</b> each agent's output is recorded and visible on its own, so a recruiter can see exactly which step produced what.</li>
+  <li><b>Easier to test and improve:</b> an agent can be replaced or tuned without touching the others.</li>
+  <li><b>Safer:</b> agents that only recommend are kept apart from actions that have consequences. Those actions pass through human approval gates.</li>
+</ul>
+
+<h2>How the agents work together</h2>
+<div class="flow">
+  <span>1 Resume Intake</span><i>→</i><span>2 Resume Intelligence</span><i>→</i><span>3 Job Analysis</span><i>→</i><span>4 Candidate Matching</span><i>→</i><span>5 Decision Support</span><i>→</i>
+  <span class="h">Recruiter approves shortlist</span><i>→</i><span>6 Interview Scheduling</span><i>→</i><span class="h">Recruiter confirms slot</span><i>→</i><span>7 Communication</span><i>→</i><span class="h">Recruiter approves email</span><i>→</i><span>Delivered</span>
+</div>
+<p><b>LangGraph</b> connects the agents in a <i>state graph</i>. All agents read from and write to one shared, typed <b>workflow state</b>, which holds the resume, candidate, job, criteria, assessment and the step history. <b>Conditional edges</b> decide what happens next:</p>
+<ul>
+  <li>a duplicate or invalid file stops the graph after Intake</li>
+  <li>a resume uploaded without a job stops after the profile is stored</li>
+  <li>any agent failure ends the run safely instead of passing bad data on</li>
+</ul>
+<p>Each <span class="pill amber">human approval</span> ends a run. The recruiter's decision starts the graph again at the next phase. The phases are <i>screening</i>, <i>match</i>, <i>schedule</i>, <i>invite</i>, <i>message</i> and <i>dispatch</i>. Because the workflow's progress is saved in the database, a server restart doesn't lose it.</p>
+
+<div class="callout info"><b>Every run is recorded</b>Each agent run creates an execution record. It holds the status, current task, tools invoked, a short summary of the decision, the number of attempts, the duration and any error. Temporary errors are retried up to three times. All of this appears live on the <b>AI Agent Monitor</b> page.</div>
+
+<h2 class="pb">The agents in detail</h2>
+
+<div class="agent">
+  <div class="hd"><div class="num">1</div><h3>Resume Intake Agent</h3></div>
+  <p><b>Purpose:</b> to be the gatekeeper. It makes sure only genuine, new PDF or DOCX resumes enter the system.</p>
+  <dl class="kv">
+    <dt>Input</dt><dd>An uploaded file (from drag and drop; several at once is fine)</dd>
+    <dt>What it does</dt><dd>Checks the file extension, the 10 MB size limit and the real file signature, so a renamed .txt file is caught. It computes a SHA-256 fingerprint to detect duplicates, stores the file under a random name and records its status.</dd>
+    <dt>Tools</dt><dd><code>file_store.read</code>, <code>validator.check</code>, <code>dedupe.sha256_lookup</code></dd>
+    <dt>Output</dt><dd>Status <span class="pill green">validated</span>, <span class="pill amber">duplicate</span> or <span class="pill">failed</span>. Valid files go on to Agent 2.</dd>
+    <dt>Benefit</dt><dd>Duplicates and junk never reach the recruiter. Untrusted files are handled safely.</dd>
+  </dl>
+</div>
+
+<div class="agent">
+  <div class="hd"><div class="num">2</div><h3>Resume Intelligence Agent</h3></div>
+  <p><b>Purpose:</b> to read the resume and turn it into a structured candidate profile.</p>
+  <dl class="kv">
+    <dt>What it does</dt><dd>Extracts the text with <b>PyMuPDF</b> (PDF) or <b>python-docx</b> (Word, including tables). It reads two-column layouts in the right order. It finds the sections (Summary, Skills, Experience, Education, Projects, Certifications, Achievements and their synonyms) and extracts:
+      <ul>
+        <li>name, email, phone and LinkedIn</li>
+        <li>skills, from a dictionary of 60+ skills with aliases such as “k8s” for Kubernetes</li>
+        <li>jobs, with titles, companies and dates; total experience is calculated from merged date ranges so overlapping jobs aren't counted twice</li>
+        <li>degrees and their level</li>
+        <li>projects, certifications and achievements</li>
+      </ul></dd>
+    <dt>Never invents</dt><dd>Anything it can't find stays empty and is listed under <i>missing fields</i>. Scanned images or corrupt files fail with a clear message.</dd>
+    <dt>Tools</dt><dd><code>pymupdf.extract_text</code> / <code>python_docx.extract_text</code>, <code>resume_parser.parse</code>, <code>candidate_store.match_email</code></dd>
+    <dt>Output</dt><dd>A stored candidate and profile. If the email matches an existing candidate, the resume is linked to that person.</dd>
+    <dt>Benefit</dt><dd>Removes manual data entry. Every resume becomes searchable and comparable.</dd>
+  </dl>
+</div>
+
+<div class="agent">
+  <div class="hd"><div class="num">3</div><h3>Job Analysis Agent</h3></div>
+  <p><b>Purpose:</b> to turn a job description into precise, structured hiring criteria.</p>
+  <dl class="kv">
+    <dt>What it does</dt><dd>Splits the description into Requirements, Nice-to-have and Responsibilities blocks. It combines the skills found there with the recruiter's own lists, and works out the minimum years (for example from “5+ years”) and the education requirement.</dd>
+    <dt>Smart caching</dt><dd>Re-analyses only when the job actually changes, using a fingerprint of the job's inputs.</dd>
+    <dt>Tools</dt><dd><code>job_analyzer.analyze</code>, <code>criteria_cache.lookup</code></dd>
+    <dt>Output</dt><dd>Required skills, preferred skills, minimum experience, education, responsibilities and a summary. These are shown on the job page.</dd>
+    <dt>Benefit</dt><dd>Every candidate for a role is measured against the same consistent criteria.</dd>
+  </dl>
+</div>
+
+<div class="agent">
+  <div class="hd"><div class="num">4</div><h3>Candidate Matching Agent</h3></div>
+  <p><b>Purpose:</b> to compare a candidate with the job and give a score anyone can understand.</p>
+  <pre>Score = 50% required-skill coverage + 15% preferred-skill coverage
+      + 25% experience alignment       + 10% education alignment</pre>
+  <dl class="kv">
+    <dt>Explains itself</dt><dd>Lists the matching skills and the missing required and preferred skills. It quotes the line in the resume that supports each skill and writes a plain-language explanation.</dd>
+    <dt>States uncertainty</dt><dd>Flags missing dates, a missing education section, estimated experience or very little text, so the recruiter knows what to verify.</dd>
+    <dt>Fairness</dt><dd>Uses only job-related signals. Name, gender, age, religion, caste, photos and location are never inputs, and a test confirms this.</dd>
+    <dt>Categories</dt><dd><span class="pill green">Strong match</span> <span class="pill">Potential fit</span> <span class="pill amber">Needs review</span> <span class="pill amber">Low alignment</span>. There is deliberately <b>no reject category</b>.</dd>
+    <dt>Tools</dt><dd><code>matcher.score</code>, <code>application_store.create</code></dd>
+  </dl>
+</div>
+<figure class="shot"><img src="shots/matching.png"><figcaption>The Matching Agent's output: score breakdown, skills, explanation and resume evidence</figcaption></figure>
+
+<div class="agent">
+  <div class="hd"><div class="num">5</div><h3>Recruitment Decision Support Agent</h3></div>
+  <p><b>Purpose:</b> to turn the assessment into a clear recommendation and hand the decision to a person.</p>
+  <dl class="kv">
+    <dt>What it does</dt><dd>Writes a short summary of the candidate's strengths, gaps and the points to verify. It moves the application to <i>Awaiting Review</i>, opens a <b>shortlist approval request</b> and notifies the recruiter.</dd>
+    <dt>What it never does</dt><dd>It never rejects or shortlists on its own. If the recruiter declines, the candidate stays in review with the recruiter's note attached.</dd>
+    <dt>Tools</dt><dd><code>approval_queue.open</code></dd>
+    <dt>Benefit</dt><dd>Recruiters see the best-matched candidates first, with reasons. The final decision stays with them.</dd>
+  </dl>
+</div>
+
+<div class="agent">
+  <div class="hd"><div class="num">6</div><h3>Interview Scheduling Agent</h3></div>
+  <p><b>Purpose:</b> to find interview times that work, without the usual back-and-forth.</p>
+  <dl class="kv">
+    <dt>Starts when</dt><dd>A recruiter has approved the shortlist. The system blocks scheduling before that.</dd>
+    <dt>What it does</dt><dd>Builds a busy list from the interviewer's and the candidate's confirmed interviews and from slots already proposed to others. It then proposes <b>three conflict-free slots</b> on different business days between 10:00 and 18:00, using the requested length (30–90 minutes).</dd>
+    <dt>Human gate</dt><dd>Nothing is booked until the recruiter picks a slot. The conflict check runs again at that moment. Reschedule and cancel are available.</dd>
+    <dt>Tools</dt><dd><code>hireflow_calendar.availability</code>, <code>approval_queue.open</code></dd>
+  </dl>
+</div>
+
+<div class="agent">
+  <div class="hd"><div class="num">7</div><h3>Communication Agent</h3></div>
+  <p><b>Purpose:</b> to keep candidates informed with professional, consistent messages that are only sent after approval.</p>
+  <dl class="kv">
+    <dt>Drafts</dt><dd>Application acknowledgements, interview invitations (with date, time, format and interviewer), follow-ups and interview reminders. It also notifies the recruiter that a draft is waiting.</dd>
+    <dt>Human gate</dt><dd>Every draft waits as <i>Awaiting approval</i>. The recruiter can edit it, then <b>Approve &amp; send</b> or <b>Discard</b>.</dd>
+    <dt>Delivers</dt><dd>Approved messages are written to the local outbox as standard <code>.eml</code> files, which can be downloaded and opened in Outlook. The agent refuses to send anything that hasn't been approved.</dd>
+    <dt>Tools</dt><dd><code>template_engine.render</code>, <code>recruiter_notifier.push</code>, <code>outbox.deliver</code></dd>
+  </dl>
+</div>
+
+<h2 class="pb">Where to see each agent in the app</h2>
+<table>
+  <tr><th>Agent</th><th>Visible on</th><th>What you'll see</th></tr>
+  <tr><td>Resume Intake</td><td>Resume Upload</td><td>Per-file status: Queued, Duplicate, Rejected</td></tr>
+  <tr><td>Resume Intelligence</td><td>Candidates → profile</td><td>Skills, experience timeline, education, projects, missing fields</td></tr>
+  <tr><td>Job Analysis</td><td>Jobs → job page</td><td>“Structured criteria” card</td></tr>
+  <tr><td>Candidate Matching</td><td>AI Matching, Candidate profile</td><td>Score, weighted bars, evidence, uncertainty, comparison</td></tr>
+  <tr><td>Decision Support</td><td>Profile, Dashboard</td><td>Summary box, <b>Approve shortlist</b> button, review queue</td></tr>
+  <tr><td>Interview Scheduling</td><td>Interviews</td><td>Three proposed slots, calendar</td></tr>
+  <tr><td>Communication</td><td>Communications</td><td>Drafts, approval, sent history, .eml download</td></tr>
+  <tr><td>All agents</td><td>AI Agent Monitor</td><td>Live feed, executions, tool calls, durations, errors, timeline for each workflow</td></tr>
+</table>
+<figure class="shot"><img src="shots/agents.png"><figcaption>AI Agent Monitor: every agent run recorded with tools, status and duration</figcaption></figure>
+
+<h2>Responsible-AI principles built into the agents</h2>
+<div class="grid2">
+  <div class="card"><b>Human authority</b><br>Shortlisting, interview booking and every external message require recruiter approval. Nothing is rejected automatically.</div>
+  <div class="card"><b>Explainability</b><br>Every score shows its weights, evidence and stated uncertainty. Agent summaries describe each decision.</div>
+  <div class="card"><b>Fairness</b><br>Only job-related signals are used, and a test checks that personal details don't change the score.</div>
+  <div class="card"><b>Safety with untrusted documents</b><br>Resume text is treated as data. Instructions hidden in a resume can't change behaviour, and a test covers this.</div>
+  <div class="card"><b>No invention</b><br>Missing information is left blank and flagged, never guessed.</div>
+  <div class="card"><b>Privacy</b><br>Processing is local and offline. Files are stored under random names. An administrator can permanently delete a candidate and all related data.</div>
+</div>
+
+<p class="foot">HireFlow AI · Agents: Uses and Functionality</p>
+</body></html>

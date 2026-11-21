@@ -45,9 +45,14 @@ export const COMM_LABELS: Record<string, string> = {
   interview_reminder: 'Interview reminder',
 };
 
+/** Server timestamps are naive UTC; mark them as UTC so the browser shows local time. */
+export function utc(s: string) {
+  return /[zZ]|[+-]\d\d:\d\d$/.test(s) ? s : s + 'Z';
+}
+
 export function fmtDate(s?: string | null, withTime = false) {
   if (!s) return '—';
-  const d = new Date(s);
+  const d = new Date(utc(s));
   return d.toLocaleString(undefined, withTime
     ? { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' }
     : { day: 'numeric', month: 'short', year: 'numeric' });
@@ -65,8 +70,7 @@ export function fmtSlot(s: { start: string; end: string }) {
 
 export function timeAgo(s?: string | null) {
   if (!s) return '';
-  const iso = /[zZ]|[+-]\d\d:\d\d$/.test(s) ? s : s + 'Z';
-  const diff = (Date.now() - new Date(iso).getTime()) / 1000;
+  const diff = (Date.now() - new Date(utc(s)).getTime()) / 1000;
   if (diff < 60) return 'just now';
   if (diff < 3600) return `${Math.floor(diff / 60)}m ago`;
   if (diff < 86400) return `${Math.floor(diff / 3600)}h ago`;

@@ -1,3 +1,6 @@
+import time
+from collections import defaultdict
+
 from fastapi import APIRouter, Depends, HTTPException, Request
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
@@ -11,12 +14,27 @@ from ..services.audit import audit
 
 router = APIRouter(prefix="/api", tags=["auth & users"])
 
+# Simple in-process brute-force protection: max failed attempts per (email, ip) per window.
+MAX_FAILURES, WINDOW_SECONDS = 8, 600
+_failures: dict[str, list[float]] = defaultdict(list)
+
+
+def _throttle_key(email: str, request: Request) -> str:
+    return f"{email.lower()}|{request.client.host if request.client else '-'}"
+
 
 @router.post("/auth/login")
 def login(body: LoginIn, request: Request, db: Session = Depends(get_db)):
+    key = _throttle_key(body.email, request)
+    now = time.monotonic()
+    _failures[key] = [t for t in _failures[key] if now - t < WINDOW_SECONDS]
+    if len(_failures[key]) >= MAX_FAILURES:
+        raise HTTPException(429, "Too many failed sign-in attempts. Please wait 10 minutes and try again.")
     user = db.scalar(select(User).where(func.lower(User.email) == body.email.lower()))
     if not user or not verify_password(body.password, user.hashed_password):
+        _failures[key].append(now)
         raise HTTPException(401, "Invalid email or password")
+    _failures.pop(key, None)
     if not user.is_active:
         raise HTTPException(403, "Account is disabled")
     user.last_login_at = utcnow()

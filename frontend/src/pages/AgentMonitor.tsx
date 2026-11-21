@@ -130,7 +130,7 @@ export default function AgentMonitor() {
           })}
           <div className="card flex flex-col justify-center p-4 text-sm">
             <p className="flex items-center gap-2 font-semibold"><GitBranch className="h-4 w-4 text-brand-500" />LangGraph orchestration</p>
-            <p className="mt-1 text-xs text-slate-500">{graph.data ? `${graph.data.nodes.length - 2} agent nodes · ${graph.data.edges.filter((e) => e.conditional).length} conditional edges` : 'Loading graph…'}</p>
+            <p className="mt-1 text-xs text-slate-500">{graph.data ? `7 agents · ${graph.data.nodes.length - 2} graph nodes · ${graph.data.edges.filter((e) => e.conditional).length} conditional edges` : 'Loading graph…'}</p>
             {err && <p className="text-xs text-rose-600">{err}</p>}
           </div>
         </div>

@@ -10,9 +10,10 @@ All seven agents are local Python services. They do not call any external AI ser
 
 ## 2. Resume Intelligence Agent — `agents/intelligence.py`, `services/resume_parser.py`
 - **Tools:** `pymupdf.extract_text` or `python_docx.extract_text` (including tables), `resume_parser.parse`, `candidate_store.match_email`
+- Reads two-column PDFs (sidebar plus main column) in reading order, using the positions of text blocks.
 - Splits the resume into sections by recognised headings (Summary, Skills, Experience, Education, Projects, Certifications, Achievements, and common synonyms)
 - Name comes from the first header line that looks like 2–4 words. Email, phone and LinkedIn come from regular expressions.
-- Experience entries are found from date ranges ("Jan 2020 – Present", "2018 - 2021"). Total years are calculated from the **merged** intervals, so overlapping jobs are not double-counted. If there are no dates, a stated "X years of experience" is used.
+- Experience entries are found from date ranges ("Jan 2020 – Present", "2018 - 2021"). Total years are calculated from the **merged** intervals, so overlapping jobs are not double-counted. If there is no Experience heading, job blocks are recovered from title-plus-year lines in other sections, and the total is marked *estimated*. If there are no dates at all, a stated "X years of experience" is used.
 - Skills are matched against a taxonomy of 60+ skills with aliases (for example "k8s" is Kubernetes). Lookarounds prevent false matches: "Node.js" does not produce "JavaScript", and the word "go" does not produce Go. Tokens listed in the Skills section are also kept.
 - Fields it cannot find stay empty and are listed in `missing_fields`. Nothing is invented. Scanned, empty or corrupt files fail cleanly with a clear message.
 

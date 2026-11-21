@@ -1,0 +1,144 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>HireFlow AI – Project Setup Guide</title><link rel="stylesheet" href="doc.css"></head>
+<body>
+
+<section class="cover">
+  <div class="brand"><div class="logo">H</div>HireFlow AI</div>
+  <div>
+    <h1>Project Setup Guide</h1>
+    <p class="sub">How to install and run HireFlow AI on a new Windows laptop, from an empty machine to the login screen, in about 20 minutes.</p>
+  </div>
+  <div class="meta">
+    <div><b>Platform</b>Windows 10 / 11</div>
+    <div><b>Time needed</b>15–25 min (mostly downloads)</div>
+    <div><b>Internet</b>Only during setup — runs fully offline after</div>
+  </div>
+</section>
+
+<h2>Before you start</h2>
+<p class="lead">You need two free programs (Python and Node.js) and the project folder. You do not need API keys, paid accounts, Docker or any database server.</p>
+<table>
+  <tr><th>Item</th><th>Version</th><th>Where to get it</th></tr>
+  <tr><td>Python</td><td><b>3.12</b> (3.11–3.13 work; avoid 3.14)</td><td>python.org/downloads → “Windows installer (64-bit)”</td></tr>
+  <tr><td>Node.js</td><td><b>22 LTS</b> (20 also works)</td><td>nodejs.org → “LTS” Windows installer</td></tr>
+  <tr><td>Project</td><td><code>HireFlow-AI-source.zip</code></td><td>The zip file shared with you (USB, Google Drive, email)</td></tr>
+  <tr><td>Disk / RAM</td><td>~1 GB free · 4 GB RAM or more</td><td>—</td></tr>
+</table>
+<div class="callout info"><b>Good to know</b>Setup downloads about 400 MB of libraries, so use a reasonable Wi-Fi connection. After setup, everything runs on the laptop. Candidate data never leaves it.</div>
+
+<h2>Step-by-step installation</h2>
+
+<div class="step"><div class="n">1</div><div>
+  <h3>Install Python 3.12</h3>
+  <ol>
+    <li>Run the installer you downloaded.</li>
+    <li><b>Important:</b> on the first screen, tick <b>“Add python.exe to PATH”</b>, then click <b>Install Now</b>.</li>
+    <li>Wait for it to finish and click <b>Close</b>.</li>
+  </ol>
+</div></div>
+
+<div class="step"><div class="n">2</div><div>
+  <h3>Install Node.js 22 LTS</h3>
+  <p>Run the installer and keep clicking <b>Next</b> with the default options, then <b>Install</b>. You don't need the optional "Tools for native modules" checkbox.</p>
+</div></div>
+
+<div class="step"><div class="n">3</div><div>
+  <h3>Check both are installed</h3>
+  <p>Open the Start menu, type <b>PowerShell</b> and open <b>Windows PowerShell</b>. Then run:</p>
+<pre>python --version   <span class="c"># should print Python 3.12.x</span>
+node --version     <span class="c"># should print v22.x.x</span></pre>
+  <p>If either command says “not recognized”, close PowerShell, open it again, and retry. If it still fails, re-run that installer and make sure PATH is ticked.</p>
+</div></div>
+
+<div class="step"><div class="n">4</div><div>
+  <h3>Copy and extract the project</h3>
+  <ol>
+    <li>Copy <code>HireFlow-AI-source.zip</code> to the laptop.</li>
+    <li>Right-click it → <b>Extract All…</b> → set the destination to <code>C:\</code> → <b>Extract</b>.</li>
+    <li>You should now have a folder <code>C:\HireFlow-AI</code> containing <code>start.ps1</code>, <code>setup.ps1</code>, <code>backend</code> and <code>frontend</code>.</li>
+  </ol>
+  <div class="callout warn"><b>Avoid OneDrive folders</b>Don't extract into Desktop or Documents if they sync to OneDrive. Syncing can lock files during setup. <code>C:\HireFlow-AI</code> or <code>D:\HireFlow-AI</code> is best.</div>
+</div></div>
+
+<div class="step"><div class="n">5</div><div>
+  <h3>Run the one-time setup</h3>
+  <p>In PowerShell:</p>
+<pre>cd C:\HireFlow-AI
+powershell -ExecutionPolicy Bypass -File .\setup.ps1</pre>
+  <p>The script checks Python and Node, creates a Python virtual environment, installs all libraries, creates the <code>.env</code> settings file with a random security key, and builds the sample workspace. Building the sample workspace means the seven agents really process 16 sample resumes. Each stage prints a green line. The last line is:</p>
+<pre>Setup complete. Start HireFlow AI with:  .\start.ps1</pre>
+  <div class="callout info"><b>Why “-ExecutionPolicy Bypass”?</b>Windows blocks downloaded scripts by default. This flag allows only this one script to run and leaves the system setting unchanged.</div>
+</div></div>
+
+<div class="step"><div class="n">6</div><div>
+  <h3>Start the application</h3>
+<pre>powershell -ExecutionPolicy Bypass -File .\start.ps1</pre>
+  <p>This starts the backend (port 8000) and the website (port 5173) in the background, waits until both respond, and opens the browser at <b>http://localhost:5173</b>. If Windows Firewall asks about Python or Node.js, click <b>Allow</b>. Everything stays on this computer.</p>
+<pre>  HireFlow AI is running
+  App:      http://localhost:5173
+  API docs: http://127.0.0.1:8000/docs
+  Login:    admin@hireflow.ai  /  HireFlow@2026
+  Stop:     .\stop.ps1</pre>
+</div></div>
+
+<div class="step"><div class="n">7</div><div>
+  <h3>Sign in</h3>
+  <table>
+    <tr><th>Account</th><th>Email</th><th>Password</th><th>Can do</th></tr>
+    <tr><td>Administrator</td><td><code>admin@hireflow.ai</code></td><td><code>HireFlow@2026</code></td><td>Everything, including users and the data reset</td></tr>
+    <tr><td>Recruiter</td><td><code>recruiter@hireflow.ai</code></td><td><code>Recruiter@2026</code></td><td>Jobs, uploads, approvals, interviews, emails</td></tr>
+    <tr><td>Hiring manager</td><td><code>viewer@hireflow.ai</code></td><td><code>Viewer@2026</code></td><td>Read-only</td></tr>
+  </table>
+  <p>The login page also has a <b>“Use these credentials”</b> button that fills in the administrator account.</p>
+</div></div>
+
+<figure class="shot"><img src="shots/login.png"><figcaption>The login screen at http://localhost:5173</figcaption></figure>
+<figure class="shot"><img src="shots/dashboard.png"><figcaption>After signing in: the dashboard with the sample workspace loaded</figcaption></figure>
+
+<h2>Everyday commands</h2>
+<p>Run these from PowerShell inside <code>C:\HireFlow-AI</code>:</p>
+<table>
+  <tr><th>Task</th><th>Command</th></tr>
+  <tr><td>Start HireFlow AI</td><td><code>powershell -ExecutionPolicy Bypass -File .\start.ps1</code></td></tr>
+  <tr><td>Stop HireFlow AI</td><td><code>powershell -ExecutionPolicy Bypass -File .\stop.ps1</code></td></tr>
+  <tr><td>Run all automated tests</td><td><code>powershell -ExecutionPolicy Bypass -File .\test.ps1</code></td></tr>
+  <tr><td>Reset to fresh sample data</td><td>In the app: <b>Settings → Platform &amp; integrations → Reset to sample data</b></td></tr>
+  <tr><td>Sample resumes to upload live</td><td>Folder <code>C:\HireFlow-AI\sample_resumes\</code> (fictional people)</td></tr>
+</table>
+<div class="callout ok"><b>Tip — avoid typing the long command</b>Run <code>Set-ExecutionPolicy -Scope CurrentUser RemoteSigned</code> once in PowerShell and answer <b>Y</b>. After that, <code>.\start.ps1</code> and <code>.\stop.ps1</code> work on their own.</div>
+
+<h2>Verify the installation (optional)</h2>
+<p>Run <code>.\test.ps1</code>. It runs 28 backend tests, a TypeScript check and 11 frontend tests, and ends with:</p>
+<pre>  PASS  Backend tests (pytest)
+  PASS  Frontend type-check (tsc)
+  PASS  Frontend tests (vitest)</pre>
+
+<h2>Troubleshooting</h2>
+<table>
+  <tr><th>Problem</th><th>Fix</th></tr>
+  <tr><td>“running scripts is disabled on this system”</td><td>Use the <code>powershell -ExecutionPolicy Bypass -File …</code> form shown above.</td></tr>
+  <tr><td>“Python 3.12 is required”</td><td>Python is missing or not on PATH. Re-run the installer, tick <b>Add python.exe to PATH</b>, then open a <i>new</i> PowerShell window.</td></tr>
+  <tr><td>“Node.js 20+ is required”</td><td>Install Node.js 22 LTS, then open a new PowerShell window.</td></tr>
+  <tr><td>pip or npm fails part-way</td><td>Usually a dropped internet connection. Run <code>setup.ps1</code> again. It is safe to repeat and continues where it stopped.</td></tr>
+  <tr><td>“Backend failed to start”</td><td>The script prints the last log lines. The full log is in <code>.run\backend.err.log</code>.</td></tr>
+  <tr><td>Browser shows “can't reach this page”</td><td>Wait 10 seconds and refresh. Check that you opened <b>http://localhost:5173</b>, not https.</td></tr>
+  <tr><td>Port already in use</td><td>Run <code>.\stop.ps1</code>. It also frees ports 8000 and 5173 if another copy is still running.</td></tr>
+  <tr><td>“Too many failed sign-in attempts”</td><td>This is a security lock after 8 wrong passwords. Wait 10 minutes or restart the app.</td></tr>
+  <tr><td>Want to start completely fresh</td><td>Stop the app, delete <code>backend\data\</code>, then start again. The database and sample workspace are rebuilt automatically.</td></tr>
+</table>
+
+<h2>What gets installed where</h2>
+<table>
+  <tr><th>Location</th><th>Contents</th></tr>
+  <tr><td><code>backend\.venv\</code></td><td>Private Python environment (FastAPI, LangGraph, PyMuPDF, python-docx …)</td></tr>
+  <tr><td><code>frontend\node_modules\</code></td><td>Website libraries (React, Vite, Tailwind, Recharts …)</td></tr>
+  <tr><td><code>backend\data\</code></td><td>Database (<code>hireflow.db</code>), uploaded resumes, email outbox</td></tr>
+  <tr><td><code>.env</code></td><td>Settings and the generated security key (keep private)</td></tr>
+  <tr><td><code>.run\</code></td><td>Log files and process ids while the app is running</td></tr>
+</table>
+<p>Nothing is installed system-wide apart from Python and Node.js. To uninstall, stop the app and delete the folder.</p>
+
+<div class="callout warn"><b>Privacy</b>Use the fictional resumes in <code>sample_resumes\</code> for demonstrations. If someone's real resume is uploaded, an administrator can open the candidate's page and click <b>Delete candidate</b>. That permanently removes their file, profile, assessments, emails and agent logs.</div>
+
+<p class="foot">HireFlow AI · Project Setup Guide · Tested on Windows 11 with Python 3.12.6 and Node.js 22.17.0</p>
+</body></html>
